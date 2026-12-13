@@ -40,6 +40,7 @@ options:
 schema:
   VERSION: str
   SERVER_PORT: port
+  SERVER_PUBLIC_IP: str?
   SERVER_NAME: str
   LEVEL_NAME: str
   GAMEMODE: list(survival|creative|adventure)

@@ -44,6 +44,10 @@ RUN chmod 744 /ha_autoapps.sh && /ha_autoapps.sh "$PACKAGES" && rm /ha_autoapps.
 # Fix send-command for server running in /config
 RUN sed -i 's~/data/bedrock_server-~/config/bedrock_server-~g' /usr/local/bin/send-command
 
+# The base image does not yet map server-public-ip.
+RUN jq '."server-public-ip" //= {"env": "SERVER_PUBLIC_IP"}' /etc/bds-property-definitions.json > /tmp/bedrock-properties.json && \
+    mv /tmp/bedrock-properties.json /etc/bds-property-definitions.json
+
 ################
 # 4 Entrypoint #
 ################
