@@ -44,6 +44,10 @@ RUN chmod 744 /ha_autoapps.sh && /ha_autoapps.sh "$PACKAGES" && rm /ha_autoapps.
 # Fix send-command for server running in /config
 RUN sed -i 's~/data/bedrock_server-~/config/bedrock_server-~g' /usr/local/bin/send-command
 
+# The base image does not yet map server-public-ip.
+RUN jq '."server-public-ip" //= {"env": "SERVER_PUBLIC_IP"}' /etc/bds-property-definitions.json > /tmp/bedrock-properties.json && \
+    mv /tmp/bedrock-properties.json /etc/bds-property-definitions.json
+
 ################
 # 4 Entrypoint #
 ################
@@ -59,6 +63,9 @@ RUN chmod 777 /ha_entrypoint.sh /ha_entrypoint_modif.sh && /ha_entrypoint_modif.
 WORKDIR /config
 ENTRYPOINT [ "/usr/bin/env" ]
 CMD [ "/ha_entrypoint.sh" ]
+
+# The base image checks $SERVER_PORT, but add-on options are not set as container environment variables
+HEALTHCHECK --start-period=60s CMD /usr/local/bin/mc-monitor status-bedrock --host 127.0.0.1 --port "$(jq -r '.SERVER_PORT // 19132' /data/options.json)"
 
 ############
 # 5 Labels #
